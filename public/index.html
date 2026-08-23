@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>البحث بالاسم</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap center">
+  <h1>ابحث بالاسم</h1>
+  <p class="sub">اضغط على الاسم عشان تفتح الصورة.</p>
+
+  <div class="panel">
+    <div class="search-box">
+      <input id="search" type="text" placeholder="اكتب الاسم هنا..." autocomplete="off" autofocus>
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
+    </div>
+
+    <div class="count" id="count"></div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" style="display:none"></div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+const listEl = document.getElementById('list');
+const empty = document.getElementById('empty');
+const countEl = document.getElementById('count');
+const search = document.getElementById('search');
+
+let people = [];
+
+async function load() {
+  people = await NamesApp.fetchPeople();
+  render();
+}
+
+function render() {
+  const raw = search.value.trim();
+  const q = NamesApp.normalizeText(raw);
+  const list = q ? people.filter((p) => NamesApp.normalizeText(p.name).includes(q)) : people;
+
+  countEl.textContent = people.length
+    ? (q ? `${list.length} نتيجة من أصل ${people.length}` : `${people.length} اسم مسجّل`)
+    : '';
+
+  if (!list.length) {
+    listEl.innerHTML = '';
+    empty.style.display = 'block';
+    empty.textContent = people.length ? `لا يوجد اسم يطابق "${raw}"` : 'لسه مفيش أسماء مضافة.';
+    return;
+  }
+
+  empty.style.display = 'none';
+  NamesApp.renderRows(listEl, list, { allowDelete: false });
+}
+
+NamesApp.bindRows(listEl, { getPeople: () => people });
+search.addEventListener('input', render);
+load();
+</script>
+</body>
+</html>
